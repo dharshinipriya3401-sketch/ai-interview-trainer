@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -61,7 +66,7 @@ function formatLabel(value: string | null) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function scoreValue(value: number | null) {
+function scoreValue(value: number | null | undefined) {
   return Math.round(Number(value ?? 0));
 }
 
@@ -79,13 +84,17 @@ function getPerformanceColor(score: number) {
   return "text-red-300";
 }
 
-export default function ResultsPage() {
+function ResultsContent() {
   const searchParams = useSearchParams();
   const interviewId = searchParams.get("id");
 
-  const [interview, setInterview] = useState<Interview | null>(null);
+  const [interview, setInterview] =
+    useState<Interview | null>(null);
+
   const [answers, setAnswers] = useState<Answer[]>([]);
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -106,7 +115,9 @@ export default function ResultsPage() {
         } = await supabase.auth.getUser();
 
         if (!user) {
-          setError("Please login to view this interview report.");
+          setError(
+            "Please login to view this interview report."
+          );
           return;
         }
 
@@ -114,11 +125,13 @@ export default function ResultsPage() {
         // LOAD INTERVIEW
         // --------------------------------------------------
 
-        const { data: interviewData, error: interviewError } =
-          await supabase
-            .from("interviews")
-            .select(
-              `
+        const {
+          data: interviewData,
+          error: interviewError,
+        } = await supabase
+          .from("interviews")
+          .select(
+            `
               id,
               interview_type,
               target_role,
@@ -134,13 +147,16 @@ export default function ResultsPage() {
               completed_at,
               created_at
             `
-            )
-            .eq("id", interviewId)
-            .eq("user_id", user.id)
-            .maybeSingle();
+          )
+          .eq("id", interviewId)
+          .eq("user_id", user.id)
+          .maybeSingle();
 
         if (interviewError) {
-          console.log("Interview load error:", interviewError);
+          console.log(
+            "Interview load error:",
+            interviewError
+          );
 
           setError(
             interviewError.message ||
@@ -162,11 +178,13 @@ export default function ResultsPage() {
         // LOAD ANSWERS
         // --------------------------------------------------
 
-        const { data: answerData, error: answerError } =
-          await supabase
-            .from("interview_answers")
-            .select(
-              `
+        const {
+          data: answerData,
+          error: answerError,
+        } = await supabase
+          .from("interview_answers")
+          .select(
+            `
               id,
               question_number,
               question,
@@ -179,14 +197,17 @@ export default function ResultsPage() {
               round_number,
               round_name
             `
-            )
-            .eq("interview_id", interviewId)
-            .order("question_number", {
-              ascending: true,
-            });
+          )
+          .eq("interview_id", interviewId)
+          .order("question_number", {
+            ascending: true,
+          });
 
         if (answerError) {
-          console.log("Answer load error:", answerError);
+          console.log(
+            "Answer load error:",
+            answerError
+          );
 
           setError(
             answerError.message ||
@@ -1171,5 +1192,32 @@ export default function ResultsPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+// --------------------------------------------------
+// SUSPENSE WRAPPER
+// Required by Next.js for useSearchParams()
+// --------------------------------------------------
+
+export default function ResultsPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#050711] text-white">
+          <div className="flex min-h-screen items-center justify-center px-5">
+            <div className="rounded-[28px] border border-white/10 bg-white/[0.05] px-8 py-7 text-center backdrop-blur-2xl">
+              <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-white/10 border-t-blue-400" />
+
+              <p className="text-sm text-white/60">
+                Loading your interview report...
+              </p>
+            </div>
+          </div>
+        </main>
+      }
+    >
+      <ResultsContent />
+    </Suspense>
   );
 }

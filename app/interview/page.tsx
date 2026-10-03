@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -48,7 +54,11 @@ const ROUND_NAMES: Record<number, string> = {
   3: "Behavioral & Situational",
 };
 
-export default function InterviewPage() {
+/* ============================================================
+   MAIN INTERVIEW CONTENT
+   ============================================================ */
+
+function InterviewContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -91,11 +101,9 @@ export default function InterviewPage() {
 
   const [completedRound, setCompletedRound] = useState(0);
 
-  /*
-  ============================================================
-  GENERATE QUESTIONS
-  ============================================================
-  */
+  /* ============================================================
+     GENERATE QUESTIONS
+     ============================================================ */
 
   const generateQuestions = useCallback(
     async (
@@ -194,11 +202,9 @@ export default function InterviewPage() {
     []
   );
 
-  /*
-  ============================================================
-  LOAD INTERVIEW
-  ============================================================
-  */
+  /* ============================================================
+     LOAD INTERVIEW
+     ============================================================ */
 
   useEffect(() => {
     async function loadInterview() {
@@ -299,11 +305,9 @@ export default function InterviewPage() {
     generateQuestions,
   ]);
 
-  /*
-  ============================================================
-  TIMER
-  ============================================================
-  */
+  /* ============================================================
+     TIMER
+     ============================================================ */
 
   useEffect(() => {
     if (
@@ -339,11 +343,9 @@ export default function InterviewPage() {
     timeLeft,
   ]);
 
-  /*
-  ============================================================
-  TIME
-  ============================================================
-  */
+  /* ============================================================
+     TIME
+     ============================================================ */
 
   const minutes = Math.floor(timeLeft / 60)
     .toString()
@@ -353,11 +355,9 @@ export default function InterviewPage() {
     .toString()
     .padStart(2, "0");
 
-  /*
-  ============================================================
-  CURRENT QUESTION
-  ============================================================
-  */
+  /* ============================================================
+     CURRENT QUESTION
+     ============================================================ */
 
   const currentQuestion =
     questions[currentQuestionIndex];
@@ -381,11 +381,9 @@ export default function InterviewPage() {
       QUESTIONS_PER_ROUND) *
     100;
 
-  /*
-  ============================================================
-  CREATE CURRENT ANSWER
-  ============================================================
-  */
+  /* ============================================================
+     CREATE CURRENT ANSWER
+     ============================================================ */
 
   function createCurrentAnswer(): AnswerItem | null {
     if (!currentQuestion) {
@@ -407,11 +405,9 @@ export default function InterviewPage() {
     };
   }
 
-  /*
-  ============================================================
-  SAVE CURRENT ANSWER
-  ============================================================
-  */
+  /* ============================================================
+     SAVE CURRENT ANSWER
+     ============================================================ */
 
   function saveCurrentAnswer(): boolean {
     const answer = createCurrentAnswer();
@@ -441,11 +437,9 @@ export default function InterviewPage() {
     return true;
   }
 
-  /*
-  ============================================================
-  NEXT QUESTION
-  ============================================================
-  */
+  /* ============================================================
+     NEXT QUESTION
+     ============================================================ */
 
   function handleNext() {
     if (finishing) return;
@@ -475,11 +469,9 @@ export default function InterviewPage() {
     setShowRoundComplete(true);
   }
 
-  /*
-  ============================================================
-  NEXT ROUND
-  ============================================================
-  */
+  /* ============================================================
+     NEXT ROUND
+     ============================================================ */
 
   async function continueToNextRound() {
     if (loadingQuestions) return;
@@ -523,11 +515,9 @@ export default function InterviewPage() {
     );
   }
 
-  /*
-  ============================================================
-  FINISH INTERVIEW
-  ============================================================
-  */
+  /* ============================================================
+     FINISH INTERVIEW
+     ============================================================ */
 
   async function finishInterview() {
     console.log(
@@ -567,11 +557,9 @@ export default function InterviewPage() {
         );
       }
 
-      /*
-      ----------------------------------------------------------
-      FINAL ANSWER
-      ----------------------------------------------------------
-      */
+      /* ----------------------------------------------------------
+         FINAL ANSWER
+         ---------------------------------------------------------- */
 
       const finalText =
         currentAnswer.trim();
@@ -602,11 +590,9 @@ export default function InterviewPage() {
           ROUND_NAMES[roundNumber],
       };
 
-      /*
-      ----------------------------------------------------------
-      COMBINE ALL ANSWERS
-      ----------------------------------------------------------
-      */
+      /* ----------------------------------------------------------
+         COMBINE ALL ANSWERS
+         ---------------------------------------------------------- */
 
       const answerMap =
         new Map<number, AnswerItem>();
@@ -642,11 +628,9 @@ export default function InterviewPage() {
         finalAnswers
       );
 
-      /*
-      ----------------------------------------------------------
-      CHECK 15 ANSWERS
-      ----------------------------------------------------------
-      */
+      /* ----------------------------------------------------------
+         CHECK 15 ANSWERS
+         ---------------------------------------------------------- */
 
       if (
         finalAnswers.length !==
@@ -674,11 +658,9 @@ export default function InterviewPage() {
         }
       }
 
-      /*
-      ----------------------------------------------------------
-      CALL GEMINI
-      ----------------------------------------------------------
-      */
+      /* ----------------------------------------------------------
+         CALL GEMINI
+         ---------------------------------------------------------- */
 
       console.log(
         "Step 3: Calling final-evaluate API..."
@@ -742,11 +724,9 @@ export default function InterviewPage() {
         );
       }
 
-      /*
-      ----------------------------------------------------------
-      CREATE DB ROWS
-      ----------------------------------------------------------
-      */
+      /* ----------------------------------------------------------
+         CREATE DB ROWS
+         ---------------------------------------------------------- */
 
       console.log(
         "Step 5: Preparing answer rows..."
@@ -826,11 +806,9 @@ export default function InterviewPage() {
           }
         );
 
-      /*
-      ----------------------------------------------------------
-      DELETE OLD ANSWERS
-      ----------------------------------------------------------
-      */
+      /* ----------------------------------------------------------
+         DELETE OLD ANSWERS
+         ---------------------------------------------------------- */
 
       console.log(
         "Step 6: Clearing old answers..."
@@ -852,11 +830,9 @@ export default function InterviewPage() {
         );
       }
 
-      /*
-      ----------------------------------------------------------
-      INSERT ANSWERS
-      ----------------------------------------------------------
-      */
+      /* ----------------------------------------------------------
+         INSERT ANSWERS
+         ---------------------------------------------------------- */
 
       console.log(
         "Step 7: Saving answers..."
@@ -874,11 +850,9 @@ export default function InterviewPage() {
         );
       }
 
-      /*
-      ----------------------------------------------------------
-      UPDATE INTERVIEW
-      ----------------------------------------------------------
-      */
+      /* ----------------------------------------------------------
+         UPDATE INTERVIEW
+         ---------------------------------------------------------- */
 
       console.log(
         "Step 8: Updating interview..."
@@ -940,11 +914,9 @@ export default function InterviewPage() {
         );
       }
 
-      /*
-      ----------------------------------------------------------
-      SUCCESS
-      ----------------------------------------------------------
-      */
+      /* ----------------------------------------------------------
+         SUCCESS
+         ---------------------------------------------------------- */
 
       console.log(
         "🎉 INTERVIEW COMPLETED!"
@@ -973,11 +945,9 @@ export default function InterviewPage() {
     }
   }
 
-  /*
-  ============================================================
-  LOADING
-  ============================================================
-  */
+  /* ============================================================
+     LOADING
+     ============================================================ */
 
   if (loading) {
     return (
@@ -999,11 +969,9 @@ export default function InterviewPage() {
     );
   }
 
-  /*
-  ============================================================
-  NO ID
-  ============================================================
-  */
+  /* ============================================================
+     NO ID
+     ============================================================ */
 
   if (!interviewId) {
     return (
@@ -1026,11 +994,9 @@ export default function InterviewPage() {
     );
   }
 
-  /*
-  ============================================================
-  ROUND COMPLETE
-  ============================================================
-  */
+  /* ============================================================
+     ROUND COMPLETE
+     ============================================================ */
 
   if (showRoundComplete) {
     return (
@@ -1156,11 +1122,9 @@ export default function InterviewPage() {
     );
   }
 
-  /*
-  ============================================================
-  MAIN INTERVIEW
-  ============================================================
-  */
+  /* ============================================================
+     MAIN INTERVIEW
+     ============================================================ */
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#050711] text-white">
@@ -1528,5 +1492,41 @@ export default function InterviewPage() {
         )}
       </section>
     </main>
+  );
+}
+
+/* ============================================================
+   SUSPENSE FALLBACK
+   ============================================================ */
+
+function InterviewLoading() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#050711] px-5 text-white">
+      <div className="rounded-[2rem] border border-white/10 bg-white/[0.05] p-10 text-center backdrop-blur-2xl">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-300/10">
+          <Loader2 className="h-7 w-7 animate-spin text-cyan-300" />
+        </div>
+
+        <h2 className="mt-5 text-xl font-semibold">
+          Loading Interview...
+        </h2>
+
+        <p className="mt-2 text-sm text-white/40">
+          Preparing your interview session.
+        </p>
+      </div>
+    </main>
+  );
+}
+
+/* ============================================================
+   PAGE WRAPPER
+   ============================================================ */
+
+export default function InterviewPage() {
+  return (
+    <Suspense fallback={<InterviewLoading />}>
+      <InterviewContent />
+    </Suspense>
   );
 }
